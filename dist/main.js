@@ -9,8 +9,9 @@ async function bootstrap() {
         origin: 'http://localhost:5173',
         methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
         credentials: true,
-        allowedHeaders: ['Content-Type', 'Authorization'],
+        allowedHeaders: ['Content-Type', 'Authorization', 'x-user-id'],
     });
+    app.useGlobalPipes(new common_1.ValidationPipe({ whitelist: true, transform: true }));
     const port = Number(process.env.PORT) || 3000;
     await app.listen(port);
     common_1.Logger.log(`Server is running on http://localhost:${port}`);
