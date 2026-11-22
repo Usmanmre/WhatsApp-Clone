@@ -9,15 +9,17 @@ import { Model, Types } from 'mongoose';
 import { Message, MessageDocument } from './entities/message.entities';
 import { User, UserDocument } from '../users/entities/user.entity';
 import { SendMessageDto } from './dto/message-dto';
+import { ChatGateway } from './chat.gateway';
 
 @Injectable()
 export class ChatService {
   constructor(
     @InjectModel(Message.name)
     private readonly messageModel: Model<MessageDocument>,
-
     @InjectModel(User.name)
     private readonly userModel: Model<UserDocument>,
+    private readonly chatGateway: ChatGateway,
+
   ) {}
 
   async sendMessage(senderId: string, dto: SendMessageDto) {
@@ -43,6 +45,14 @@ export class ChatService {
       receiver: new Types.ObjectId(dto.receiverId),
       content: dto.content,
     });
+
+
+  // Notify receiver only after MongoDB successfully saves.
+  this.chatGateway.notifyReceiver(
+    dto.receiverId,
+    senderId,
+    dto.content,
+  );
 
     return message;
   }

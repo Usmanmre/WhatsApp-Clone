@@ -7,8 +7,9 @@ import {
 } from '@nestjs/websockets';
 
 import { Server, Socket } from 'socket.io';
-import { ConnectionRegistry } from '../connection/connection.registry';
 import { Logger } from '@nestjs/common';
+
+import { ConnectionRegistry } from '../connection/connection.registry';
 
 @WebSocketGateway({
   cors: {
@@ -24,13 +25,13 @@ export class ChatGateway
   @WebSocketServer()
   server: Server | undefined;
 
+  private readonly logger = new Logger(ChatGateway.name);
+
   constructor(
     private readonly connectionRegistry: ConnectionRegistry,
-  ) {}
+  ) { }
 
-  handleConnection(client: Socket) {
-    // Temporary identity for connection experiments.
-    // We will replace this with verified JWT authentication.
+  async handleConnection(client: Socket) {
     const userId = client.handshake.auth.userId;
 
     if (!userId) {
@@ -40,25 +41,50 @@ export class ChatGateway
 
     client.data.userId = userId;
 
+    // 1. Register socket in ConnectionRegistry
     this.connectionRegistry.add(userId, client.id);
-  // Notify connected clients
-    this.server?.emit('user:online', {
-    userId,
-  });
-    Logger.log(`User ${userId} connected against socket ID ${client.id}`);
+
+    // 2. Join user-specific Socket.IO room
+    const room = `user:${userId}`;
+    await client.join(room);
+
+    this.logger.log(
+      `User ${userId} connected with socket ${client.id}`,
+    );
+
+    this.logger.log(
+      `Socket ${client.id} joined room ${room}`,
+    );
+
+    // 3. Notify connected clients
+    this.server?.emit('user:online', { userId });
   }
 
   handleDisconnect(client: Socket) {
     const userId = client.data.userId;
+
     if (!userId) return;
+
+    // Remove socket from registry
     this.connectionRegistry.remove(userId, client.id);
-     // Notify connected clients
-  this.server?.emit('user:offline', {
-    userId,
-  });
-    Logger.log(`User ${userId} disconnected against socket ID ${client.id}`);
-    this.connectionRegistry.get(userId)?.forEach(socketId => {
-      Logger.log(`Remaining socket for user ${userId}: ${socketId}`);
-    });
+
+    // Only broadcast offline when last socket disconnects
+    if (!this.connectionRegistry.isOnline(userId)) {
+      this.server?.emit('user:offline', { userId });
+    }
+
+    this.logger.log(
+      `User ${userId} disconnected from socket ${client.id}`,
+    );
+  }
+
+  notifyReceiver(receiver: string | undefined, sender: string, content: string | undefined) {
+    const room = `user:${receiver}`;
+
+    this.logger.log(
+      `Notifying receiver ${receiver} through room ${room}`,
+    );
+
+    this.server?.to(room).emit('message:new', { sender, receiver, content });
   }
 }
