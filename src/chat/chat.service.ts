@@ -52,6 +52,7 @@ export class ChatService {
     dto.receiverId,
     senderId,
     dto.content,
+    message?._id
   );
 
     return message;

@@ -10,6 +10,7 @@ import { Server, Socket } from 'socket.io';
 import { Logger } from '@nestjs/common';
 
 import { ConnectionRegistry } from '../connection/connection.registry';
+import { Types } from 'mongoose';
 
 @WebSocketGateway({
   cors: {
@@ -78,13 +79,13 @@ export class ChatGateway
     );
   }
 
-  notifyReceiver(receiver: string | undefined, sender: string, content: string | undefined) {
+  notifyReceiver(receiver: string | undefined, sender: string, content: string | undefined, messageId: Types.ObjectId | undefined) {
     const room = `user:${receiver}`;
 
     this.logger.log(
       `Notifying receiver ${receiver} through room ${room}`,
     );
 
-    this.server?.to(room).emit('message:new', { sender, receiver, content });
+    this.server?.to(room).emit('message:new', { sender, receiver, content, messageId });
   }
 }

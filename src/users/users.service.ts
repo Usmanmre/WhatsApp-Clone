@@ -86,7 +86,7 @@ export class UsersService {
     .select('-password')
     .lean()
     .exec();
-
+    
   const allUsers = users.map((user) => ({
     ...user,
     online: this.connectionRegistry.isOnline(user._id.toString()),
