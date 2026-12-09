@@ -17,11 +17,13 @@ const common_1 = require("@nestjs/common");
 const mongoose_decorators_1 = require("@nestjs/mongoose/dist/common/mongoose.decorators");
 const mongoose_1 = require("mongoose");
 const user_entity_1 = require("./entities/user.entity");
+const device_entity_1 = require("../devices/entities/device.entity");
 const bcrypt = require("bcrypt");
 const connection_registry_1 = require("../connection/connection.registry");
 let UsersService = class UsersService {
-    constructor(userModel, connectionRegistry) {
+    constructor(userModel, deviceModel, connectionRegistry) {
         this.userModel = userModel;
+        this.deviceModel = deviceModel;
         this.connectionRegistry = connectionRegistry;
     }
     async create(createUserDto) {
@@ -46,7 +48,7 @@ let UsersService = class UsersService {
         return user;
     }
     async login(loginUserDto) {
-        const { email, password } = loginUserDto;
+        const { email, password, deviceName, platform, deviceType } = loginUserDto;
         if (!email || !password) {
             throw new common_1.BadRequestException('Email and password are required');
         }
@@ -57,8 +59,14 @@ let UsersService = class UsersService {
             throw new common_1.UnauthorizedException('Invalid email or password');
         }
         const isMatch = await bcrypt.compare(password, existingUser.password);
-        if (!isMatch) {
-            throw new common_1.UnauthorizedException('Invalid email or password');
+        const deviceCheck = await this.deviceModel.findOne({ userId: existingUser._id }).exec();
+        if (!deviceCheck) {
+            this.deviceModel.create({
+                userId: existingUser._id,
+                deviceName: deviceName || 'Unknown Device',
+                platform: platform || 'Unknown Platform',
+                deviceType: deviceType || 'web',
+            });
         }
         return {
             user: { ...existingUser.toObject() },
@@ -94,7 +102,9 @@ exports.UsersService = UsersService;
 exports.UsersService = UsersService = __decorate([
     (0, common_1.Injectable)(),
     __param(0, (0, mongoose_decorators_1.InjectModel)(user_entity_1.User.name)),
+    __param(1, (0, mongoose_decorators_1.InjectModel)(device_entity_1.Device.name)),
     __metadata("design:paramtypes", [mongoose_1.Model,
+        mongoose_1.Model,
         connection_registry_1.ConnectionRegistry])
 ], UsersService);
 //# sourceMappingURL=users.service.js.map

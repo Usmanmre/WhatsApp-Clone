@@ -2,12 +2,14 @@ import { CreateUserDto } from './dto/create-user.dto';
 import { UpdateUserDto } from './dto/update-user.dto';
 import { Model } from 'mongoose';
 import { User } from './entities/user.entity';
+import { Device } from '../devices/entities/device.entity';
 import { LoginUserDto } from './dto/login-user.dto';
 import { ConnectionRegistry } from 'src/connection/connection.registry';
 export declare class UsersService {
     private readonly userModel;
+    private readonly deviceModel;
     private readonly connectionRegistry;
-    constructor(userModel: Model<User>, connectionRegistry: ConnectionRegistry);
+    constructor(userModel: Model<User>, deviceModel: Model<Device>, connectionRegistry: ConnectionRegistry);
     create(createUserDto: CreateUserDto): Promise<import("mongoose").Document<unknown, {}, User, {}, {}> & User & {
         _id: import("mongoose").Types.ObjectId;
     } & {

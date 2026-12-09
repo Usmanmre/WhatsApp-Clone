@@ -14,6 +14,7 @@ const chat_module_1 = require("../chat/chat.module");
 const app_controller_1 = require("./app.controller");
 const app_service_1 = require("./app.service");
 const users_module_1 = require("../users/users.module");
+const devices_module_1 = require("../devices/devices.module");
 let AppModule = class AppModule {
 };
 exports.AppModule = AppModule;
@@ -45,6 +46,7 @@ exports.AppModule = AppModule = __decorate([
             }),
             users_module_1.UsersModule,
             chat_module_1.ChatModule,
+            devices_module_1.DevicesModule,
         ],
         controllers: [app_controller_1.AppController],
         providers: [app_service_1.AppService],

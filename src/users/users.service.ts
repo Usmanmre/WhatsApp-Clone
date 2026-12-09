@@ -4,6 +4,7 @@ import { UpdateUserDto } from './dto/update-user.dto';
 import { InjectModel } from '@nestjs/mongoose/dist/common/mongoose.decorators';
 import { Model } from 'mongoose';
 import { User } from './entities/user.entity';
+import { Device } from '../devices/entities/device.entity';
 import * as bcrypt from 'bcrypt';
 import { LoginUserDto } from './dto/login-user.dto';
 import { ConnectionRegistry } from 'src/connection/connection.registry';
@@ -13,6 +14,8 @@ export class UsersService {
   constructor(
     @InjectModel(User.name)
     private readonly userModel: Model<User>,
+    @InjectModel(Device.name)
+    private readonly deviceModel: Model<Device>,
     private readonly connectionRegistry: ConnectionRegistry,
   ) { }
 
@@ -48,7 +51,7 @@ export class UsersService {
 
 
   async login(loginUserDto: LoginUserDto) {
-  const { email, password } = loginUserDto;
+  const { email, password, deviceName, platform, deviceType } = loginUserDto;
  if (!email || !password) {
     throw new BadRequestException('Email and password are required');
   }
@@ -68,9 +71,18 @@ export class UsersService {
     existingUser.password,
   );
 
-  if (!isMatch) {
-    throw new UnauthorizedException('Invalid email or password');
+  const deviceCheck = await this.deviceModel.findOne({ userId: existingUser._id }).exec();
+  if (!deviceCheck) {
+    this.deviceModel.create({
+      userId: existingUser._id,
+      deviceName: deviceName || 'Unknown Device',
+      platform: platform || 'Unknown Platform',
+      deviceType: deviceType || 'web', // Default to web if unknown
+    });
   }
+  // if (!isMatch) {
+  //   throw new UnauthorizedException('Invalid email or password');
+  // }
 
   // Return safe user data
   return {

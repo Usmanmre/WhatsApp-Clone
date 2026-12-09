@@ -13,6 +13,7 @@ const users_controller_1 = require("./users.controller");
 const mongoose_1 = require("@nestjs/mongoose");
 const user_entity_1 = require("./entities/user.entity");
 const connection_module_1 = require("../connection/connection.module");
+const device_entity_1 = require("../devices/entities/device.entity");
 let UsersModule = class UsersModule {
 };
 exports.UsersModule = UsersModule;
@@ -22,6 +23,9 @@ exports.UsersModule = UsersModule = __decorate([
             connection_module_1.ConnectionRegistryModule,
             mongoose_1.MongooseModule.forFeature([
                 { name: user_entity_1.User.name, schema: user_entity_1.UserSchema },
+            ]),
+            mongoose_1.MongooseModule.forFeature([
+                { name: device_entity_1.Device.name, schema: device_entity_1.DeviceSchema },
             ]),
         ],
         controllers: [users_controller_1.UsersController],

@@ -6,6 +6,7 @@ import { ChatModule } from 'src/chat/chat.module';
 import { AppController } from './app.controller';
 import { AppService } from './app.service';
 import { UsersModule } from 'src/users/users.module';
+import { DevicesModule } from 'src/devices/devices.module';
 
 @Module({
   imports: [
@@ -34,8 +35,9 @@ import { UsersModule } from 'src/users/users.module';
         };
       },
     }),
-    UsersModule, // Ensure UsersModule is imported here
+    UsersModule, 
     ChatModule,
+    DevicesModule, 
   ],
   controllers: [AppController],
   providers: [AppService],

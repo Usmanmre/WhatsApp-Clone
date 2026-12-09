@@ -9,5 +9,14 @@ export class LoginUserDto {
   @IsNotEmpty()
   password: string | undefined;
 
+  @IsString()
+  deviceName: string | undefined;
+
+  @IsString()
+  platform: string | undefined;
+
+  @IsString()
+  deviceType: string | undefined;
+
 
 }
