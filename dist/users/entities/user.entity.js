@@ -41,6 +41,14 @@ __decorate([
 ], User.prototype, "password", void 0);
 __decorate([
     (0, mongoose_1.Prop)({
+        required: true,
+        type: Object,
+        select: true,
+    }),
+    __metadata("design:type", Object)
+], User.prototype, "recoveryKey", void 0);
+__decorate([
+    (0, mongoose_1.Prop)({
         type: String,
         default: null,
     }),

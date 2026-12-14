@@ -1,5 +1,5 @@
 import { Prop, Schema, SchemaFactory } from '@nestjs/mongoose';
-import { HydratedDocument } from 'mongoose';
+import { HydratedDocument, Types } from 'mongoose';
 
 export type UserDocument = HydratedDocument<User>;
 
@@ -11,6 +11,14 @@ export class User {
     trim: true,
   })
   name: string | undefined;
+
+  // @Prop({
+  //     type: Types.ObjectId,
+  //     ref: 'Device',
+  //     required: true,
+  //     index: true,
+  //   })
+  //   deviceId: Types.ObjectId | undefined;
 
   @Prop({
     type: String,
@@ -27,6 +35,13 @@ export class User {
     select: true,
   })
   password: string | undefined;
+
+  @Prop({
+    required: true,
+    type: Object,
+    select: true,
+  })
+  recoveryKey: Object | undefined;
 
   @Prop({
     type: String,

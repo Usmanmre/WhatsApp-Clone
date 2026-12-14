@@ -27,23 +27,33 @@ let UsersService = class UsersService {
         this.connectionRegistry = connectionRegistry;
     }
     async create(createUserDto) {
-        const { email, password } = createUserDto;
-        const existingUser = await this.userModel.findOne({ email }).exec();
-        if (existingUser) {
-            throw new common_1.BadRequestException(`User with email ${email} already exists`);
+        const { email, password, recoveryKey, deviceName, platform, deviceType, } = createUserDto;
+        if (!email) {
+            throw new common_1.BadRequestException('Email is required');
         }
         if (!password) {
             throw new common_1.BadRequestException('Password is required');
         }
-        const hashedPassword = await bcrypt.hash(password, 10);
-        if (!email) {
-            throw new common_1.BadRequestException('Email is required');
+        if (!recoveryKey) {
+            throw new common_1.BadRequestException('Recovery key is required');
         }
+        const existingUser = await this.userModel.findOne({ email }).exec();
+        if (existingUser) {
+            throw new common_1.BadRequestException(`User with email ${email} already exists`);
+        }
+        const hashedPassword = await bcrypt.hash(password, 10);
         const name = email.split('@')[0];
         const user = await this.userModel.create({
             name,
             email,
             password: hashedPassword,
+            recoveryKey: recoveryKey,
+        });
+        await this.deviceModel.create({
+            userId: user._id,
+            deviceName: deviceName || 'Unknown Device',
+            platform: platform || 'Unknown Platform',
+            deviceType: deviceType || 'web',
         });
         return user;
     }
@@ -61,7 +71,7 @@ let UsersService = class UsersService {
         const isMatch = await bcrypt.compare(password, existingUser.password);
         const deviceCheck = await this.deviceModel.findOne({ userId: existingUser._id }).exec();
         if (!deviceCheck) {
-            this.deviceModel.create({
+            await this.deviceModel.create({
                 userId: existingUser._id,
                 deviceName: deviceName || 'Unknown Device',
                 platform: platform || 'Unknown Platform',
@@ -75,7 +85,7 @@ let UsersService = class UsersService {
     async findAll() {
         const users = await this.userModel
             .find()
-            .select('-password')
+            .select('-password -recoveryPassword -recoveryKey')
             .lean()
             .exec();
         const allUsers = users.map((user) => ({

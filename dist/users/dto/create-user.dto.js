@@ -25,11 +25,20 @@ __decorate([
     __metadata("design:type", Object)
 ], CreateUserDto.prototype, "password", void 0);
 __decorate([
-    (0, class_validator_1.IsString)(),
+    (0, class_validator_1.IsObject)(),
+    (0, class_validator_1.IsNotEmpty)(),
     __metadata("design:type", Object)
-], CreateUserDto.prototype, "name", void 0);
+], CreateUserDto.prototype, "recoveryKey", void 0);
 __decorate([
     (0, class_validator_1.IsString)(),
     __metadata("design:type", Object)
-], CreateUserDto.prototype, "avatar", void 0);
+], CreateUserDto.prototype, "deviceName", void 0);
+__decorate([
+    (0, class_validator_1.IsString)(),
+    __metadata("design:type", Object)
+], CreateUserDto.prototype, "platform", void 0);
+__decorate([
+    (0, class_validator_1.IsString)(),
+    __metadata("design:type", Object)
+], CreateUserDto.prototype, "deviceType", void 0);
 //# sourceMappingURL=create-user.dto.js.map

@@ -15,6 +15,7 @@ export declare class UsersController {
             name: string | undefined;
             email: string | undefined;
             password: string | undefined;
+            recoveryKey: Object | undefined;
             avatar: string | undefined;
             _id: import("mongoose").Types.ObjectId;
             __v: number;
@@ -25,6 +26,15 @@ export declare class UsersController {
         name: string | undefined;
         email: string | undefined;
         password: string | undefined;
+        recoveryKey: import("mongoose").FlattenMaps<{
+            constructor: Function;
+            toString: () => string;
+            toLocaleString: () => string;
+            valueOf: () => Object;
+            hasOwnProperty: (v: PropertyKey) => boolean;
+            isPrototypeOf: (v: Object) => boolean;
+            propertyIsEnumerable: (v: PropertyKey) => boolean;
+        }> | undefined;
         avatar: string | undefined;
         _id: import("mongoose").Types.ObjectId;
         __v: number;
