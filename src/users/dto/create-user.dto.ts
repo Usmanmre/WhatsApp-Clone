@@ -9,11 +9,15 @@ export class CreateUserDto {
   @IsNotEmpty()
   password: string | undefined;
 
+  @IsString()
+  @IsNotEmpty()
+  publicKey: string | undefined;
+
   @IsObject()
   @IsNotEmpty()
   recoveryKey: Object | undefined;
 
-   @IsString()
+  @IsString()
   deviceName: string | undefined;
 
   @IsString()

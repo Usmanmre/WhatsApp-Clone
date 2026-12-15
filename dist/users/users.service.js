@@ -27,7 +27,7 @@ let UsersService = class UsersService {
         this.connectionRegistry = connectionRegistry;
     }
     async create(createUserDto) {
-        const { email, password, recoveryKey, deviceName, platform, deviceType, } = createUserDto;
+        const { email, password, publicKey, recoveryKey, deviceName, platform, deviceType, } = createUserDto;
         if (!email) {
             throw new common_1.BadRequestException('Email is required');
         }
@@ -48,6 +48,7 @@ let UsersService = class UsersService {
             email,
             password: hashedPassword,
             recoveryKey: recoveryKey,
+            publicKey: publicKey,
         });
         await this.deviceModel.create({
             userId: user._id,
@@ -88,6 +89,7 @@ let UsersService = class UsersService {
                 deviceType: deviceType || 'web',
             });
         }
+        console.log('existingUser:', existingUser);
         return {
             user: { devices, ...existingUser.toObject() },
         };

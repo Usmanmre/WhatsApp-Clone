@@ -43,6 +43,14 @@ export class User {
   })
   recoveryKey: Object | undefined;
 
+   @Prop({
+    required: true,
+    type: String,
+    select: true,
+  })
+  publicKey: String | undefined;
+
+
   @Prop({
     type: String,
     default: null,

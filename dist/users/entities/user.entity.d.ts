@@ -5,6 +5,7 @@ export declare class User {
     email: string | undefined;
     password: string | undefined;
     recoveryKey: Object | undefined;
+    publicKey: String | undefined;
     avatar: string | undefined;
 }
 export declare const UserSchema: import("mongoose").Schema<User, import("mongoose").Model<User, any, any, any, import("mongoose").Document<unknown, any, User, any, {}> & User & {
