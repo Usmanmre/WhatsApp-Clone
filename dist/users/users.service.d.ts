@@ -24,6 +24,11 @@ export declare class UsersService {
             avatar: string | undefined;
             _id: import("mongoose").Types.ObjectId;
             __v: number;
+            devices: import("mongoose").Document<unknown, {}, Device, {}, {}> & Device & {
+                _id: import("mongoose").Types.ObjectId;
+            } & {
+                __v: number;
+            };
         };
     }>;
     findAll(): Promise<{

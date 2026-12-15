@@ -58,20 +58,30 @@ let UsersService = class UsersService {
         return user;
     }
     async login(loginUserDto) {
-        const { email, password, deviceName, platform, deviceType } = loginUserDto;
+        const { email, password, deviceName, platform, deviceType, } = loginUserDto;
         if (!email || !password) {
             throw new common_1.BadRequestException('Email and password are required');
         }
+        const normalizedEmail = email.trim().toLowerCase();
         const existingUser = await this.userModel
-            .findOne({ email: email.trim().toLowerCase() })
+            .findOne({ email: normalizedEmail })
+            .select(' -recoveryKey')
             .exec();
         if (!existingUser || !existingUser.password) {
             throw new common_1.UnauthorizedException('Invalid email or password');
         }
         const isMatch = await bcrypt.compare(password, existingUser.password);
-        const deviceCheck = await this.deviceModel.findOne({ userId: existingUser._id }).exec();
-        if (!deviceCheck) {
-            await this.deviceModel.create({
+        const availableDevices = await this.deviceModel
+            .find({ userId: existingUser._id })
+            .exec();
+        let devices;
+        if (availableDevices.length > 0) {
+            devices = availableDevices.find((device) => device.deviceName === (deviceName || 'Unknown Device') &&
+                device.platform === (platform || 'Unknown Platform') &&
+                device.deviceType === (deviceType || 'web'));
+        }
+        if (!devices) {
+            devices = await this.deviceModel.create({
                 userId: existingUser._id,
                 deviceName: deviceName || 'Unknown Device',
                 platform: platform || 'Unknown Platform',
@@ -79,7 +89,7 @@ let UsersService = class UsersService {
             });
         }
         return {
-            user: { ...existingUser.toObject() },
+            user: { devices, ...existingUser.toObject() },
         };
     }
     async findAll() {

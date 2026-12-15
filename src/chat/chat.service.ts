@@ -44,6 +44,7 @@ export class ChatService {
       sender: new Types.ObjectId(senderId),
       receiver: new Types.ObjectId(dto.receiverId),
       content: dto.content,
+      senderDeviceId: dto.senderDeviceId,
     });
 
 

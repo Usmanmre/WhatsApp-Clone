@@ -14,4 +14,10 @@ export class SendMessageDto {
   @IsNotEmpty()
   @MaxLength(5000)
   content: string | undefined;
+
+
+  @IsString()
+  @IsNotEmpty()
+  senderDeviceId: string | undefined;
+
 }

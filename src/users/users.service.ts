@@ -77,45 +77,71 @@ async create(createUserDto: CreateUserDto) {
 
 
 
-  async login(loginUserDto: LoginUserDto) {
-  const { email, password, deviceName, platform, deviceType } = loginUserDto;
- if (!email || !password) {
+  
+async login(loginUserDto: LoginUserDto) {
+  const {
+    email,
+    password,
+    deviceName,
+    platform,
+    deviceType,
+  } = loginUserDto;
+
+  if (!email || !password) {
     throw new BadRequestException('Email and password are required');
   }
-  // Find user and explicitly include password
-  const existingUser = await this.userModel
-    .findOne({ email: email .trim().toLowerCase() })
-    .exec();
 
-  // Generic error prevents email enumeration
+  const normalizedEmail = email.trim().toLowerCase();
+
+  const existingUser = await this.userModel
+  .findOne({ email: normalizedEmail })
+  .select(' -recoveryKey')
+  .exec();
+
   if (!existingUser || !existingUser.password) {
     throw new UnauthorizedException('Invalid email or password');
   }
 
-  // Verify password
+  // Verify password first
   const isMatch = await bcrypt.compare(
     password,
     existingUser.password,
   );
 
-  const deviceCheck = await this.deviceModel.findOne({ userId: existingUser._id }).exec();
-  if (!deviceCheck) {
-    await this.deviceModel.create({
-      userId: existingUser._id,
-      deviceName: deviceName || 'Unknown Device',
-      platform: platform || 'Unknown Platform',
-      deviceType: deviceType || 'web', // Default to web if unknown
-    });
-  }
   // if (!isMatch) {
   //   throw new UnauthorizedException('Invalid email or password');
   // }
 
-  // Return safe user data
+
+const availableDevices = await this.deviceModel
+  .find({ userId: existingUser._id })
+  .exec();
+
+let devices;
+
+if (availableDevices.length > 0) {
+  devices = availableDevices.find(
+    (device) =>
+      device.deviceName === (deviceName || 'Unknown Device') &&
+      device.platform === (platform || 'Unknown Platform') &&
+      device.deviceType === (deviceType || 'web'),
+  );
+}
+
+if (!devices) {
+  devices = await this.deviceModel.create({
+    userId: existingUser._id,
+    deviceName: deviceName || 'Unknown Device',
+    platform: platform || 'Unknown Platform',
+    deviceType: deviceType || 'web',
+  });
+}
+
   return {
-    user: { ...existingUser.toObject() },
+    user: {devices, ...existingUser.toObject()},
   };
 }
+
 
 
 

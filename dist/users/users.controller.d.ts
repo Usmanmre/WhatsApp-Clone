@@ -19,6 +19,11 @@ export declare class UsersController {
             avatar: string | undefined;
             _id: import("mongoose").Types.ObjectId;
             __v: number;
+            devices: import("mongoose").Document<unknown, {}, import("../devices/entities/device.entity").Device, {}, {}> & import("../devices/entities/device.entity").Device & {
+                _id: import("mongoose").Types.ObjectId;
+            } & {
+                __v: number;
+            };
         };
     }>;
     findAll(): Promise<{
